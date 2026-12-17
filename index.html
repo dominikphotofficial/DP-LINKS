@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/png" href="https://i.postimg.cc/Xvc3zYGK/dp-logo.png" />
-    
+
     <!-- PWA Web App Manifest & Mobile App Configuration -->
     <link rel="manifest" href="manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -32,7 +32,7 @@
 
     <style>
       /* ============================================================== */
-      /* DESIGN SYSTEM SPECIFICATION (v1.0 Tokens & Micro-Interactions) */
+      /* DESIGN SYSTEM SPECIFICATION (v1.0 Tokens & Smooth UI Motion)   */
       /* ============================================================== */
       :root {
         /* Brand Accents */
@@ -61,12 +61,12 @@
         --shadow-sm: 0 2px 6px rgba(17, 57, 57, 0.04);
         --shadow-md: 0 10px 30px rgba(17, 57, 57, 0.06);
         --shadow-lg: 0 18px 45px rgba(17, 57, 57, 0.10);
-        --shadow-active: 0 20px 45px rgba(17, 57, 57, 0.16);
+        --shadow-active: 0 22px 48px rgba(17, 57, 57, 0.18);
 
         /* Motion & Typography */
-        --transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        --spring: cubic-bezier(0.22, 1, 0.36, 1);
+        --transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
         --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        --max-width: 1200px;
       }
 
       body {
@@ -74,41 +74,34 @@
         background-color: var(--bg-white);
         color: var(--text-dark);
         -webkit-tap-highlight-color: transparent;
+        overflow-x: hidden;
       }
 
       /* Display & Hero Titles */
       .hero-title {
         font-weight: 800;
-        font-size: clamp(2.3rem, 4.2vw, 3.4rem);
-        line-height: 1.15;
-        letter-spacing: -0.02em;
-      }
-
-      /* Section Titles */
-      .section-title {
-        font-weight: 800;
-        font-size: 2.1rem;
-        line-height: 1.25;
-        letter-spacing: -0.01em;
+        font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
       }
 
       /* Card & Component Titles */
       .card-title {
         font-weight: 700;
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         line-height: 1.3;
-        letter-spacing: 0em;
+        letter-spacing: -0.01em;
       }
 
       /* Badges & Categories */
       .badge-category {
         font-weight: 700;
-        font-size: 0.72rem;
-        letter-spacing: 0.08em;
+        font-size: 0.68rem;
+        letter-spacing: 0.09em;
         text-transform: uppercase;
         color: var(--primary);
         background-color: var(--primary-subtle);
-        padding: 0.22rem 0.65rem;
+        padding: 0.2rem 0.62rem;
         border-radius: var(--radius-full);
         display: inline-flex;
         align-items: center;
@@ -136,10 +129,10 @@
       .btn-primary:hover {
         background-color: var(--primary-hover);
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(17, 57, 57, 0.28);
+        box-shadow: 0 8px 24px rgba(17, 57, 57, 0.28);
       }
       .btn-primary:active {
-        transform: translateY(0);
+        transform: scale(0.97);
       }
 
       /* Secondary Button */
@@ -167,11 +160,58 @@
         transform: translateY(-2px);
       }
       .btn-secondary:active {
-        transform: translateY(0);
+        transform: scale(0.97);
       }
 
       /* ============================================================== */
-      /* PREMIUM LINK CARDS: SHIMMER, BORDER GLOW, LIFT + SCALE         */
+      /* HERO ENTRANCE & FEATURED FILM GLASS CARD                       */
+      /* ============================================================== */
+      @keyframes heroRevealUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+          filter: blur(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      .hero-reveal {
+        opacity: 0;
+        animation: heroRevealUp 0.8s var(--spring) forwards;
+      }
+      .hero-reveal-delay-1 { animation-delay: 0.08s; }
+      .hero-reveal-delay-2 { animation-delay: 0.18s; }
+      .hero-reveal-delay-3 { animation-delay: 0.28s; }
+
+      .hero-film-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.36s var(--spring), border-color 0.32s ease, background-color 0.32s ease, box-shadow 0.36s var(--spring);
+      }
+      .hero-film-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 55%;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 50%, transparent 100%);
+        transform: translateX(-160%) skewX(-20deg);
+        pointer-events: none;
+        animation: shimmerSweep 6s infinite ease-in-out;
+      }
+      .hero-film-card:hover {
+        transform: translateY(-3px) scale(1.012);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+      }
+      .hero-film-card:active {
+        transform: scale(0.985);
+      }
+
+      /* ============================================================== */
+      /* SMOOTH UI INTERACTIVE LINK CARDS: SPOTLIGHT + SHIMMER + SPRING */
       /* ============================================================== */
       .premium-link-card {
         position: relative;
@@ -179,11 +219,11 @@
         background-color: var(--bg-card);
         border: 1px solid var(--border-light);
         border-radius: var(--radius-md);
-        padding: 1.15rem 1.35rem;
-        transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                    box-shadow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                    border-color 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-                    background-color 0.28s ease;
+        padding: 1.05rem 1.25rem;
+        transition: transform 0.35s var(--spring),
+                    box-shadow 0.35s var(--spring),
+                    border-color 0.3s ease,
+                    background-color 0.3s ease;
         will-change: transform, box-shadow;
         display: flex;
         align-items: center;
@@ -195,38 +235,61 @@
         text-align: left;
       }
 
-      /* Shimmer sweep effect */
+      @media (min-width: 640px) {
+        .premium-link-card {
+          padding: 1.2rem 1.4rem;
+        }
+      }
+
+      /* Diagonal shimmer sweep */
       .premium-link-card::before {
         content: '';
         position: absolute;
         top: 0;
         left: 0;
-        width: 70%;
+        width: 65%;
         height: 100%;
         background: linear-gradient(
           90deg,
           rgba(255, 255, 255, 0) 0%,
-          rgba(17, 57, 57, 0.05) 50%,
+          rgba(17, 57, 57, 0.045) 50%,
           rgba(255, 255, 255, 0) 100%
         );
         transform: translateX(-160%) skewX(-20deg);
         pointer-events: none;
-        animation: shimmerSweep 6.5s infinite ease-in-out;
+        animation: shimmerSweep 7s infinite ease-in-out;
       }
 
-      /* Hover & Tap: Lift + Scale + Border Glow */
+      /* Smooth UI Cursor Spotlight (Desktop hover) */
+      .premium-link-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          260px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(17, 57, 57, 0.07),
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+      .premium-link-card:hover::after {
+        opacity: 1;
+      }
+
       .premium-link-card:hover {
         transform: translateY(-3px) scale(1.008);
-        border-color: rgba(17, 57, 57, 0.4);
-        box-shadow: 0 0 0 1px rgba(17, 57, 57, 0.16), 0 12px 28px rgba(17, 57, 57, 0.10);
+        border-color: rgba(17, 57, 57, 0.38);
+        box-shadow: 0 0 0 1px rgba(17, 57, 57, 0.14), 0 14px 32px rgba(17, 57, 57, 0.09);
       }
 
       .premium-link-card:active {
-        transform: translateY(-1px) scale(0.995);
-        box-shadow: 0 4px 14px rgba(17, 57, 57, 0.08);
+        transform: translateY(-1px) scale(0.988);
+        box-shadow: 0 4px 12px rgba(17, 57, 57, 0.08);
       }
 
-      /* Featured variant (e.g. DP.CORPORATION) */
+      /* Featured variant (DP.CORPORATION) */
       .premium-link-card.card-featured {
         background-color: var(--primary);
         color: #ffffff;
@@ -240,26 +303,22 @@
           rgba(255, 255, 255, 0) 100%
         );
       }
+      .premium-link-card.card-featured::after {
+        background: radial-gradient(
+          260px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 255, 255, 0.14),
+          transparent 70%
+        );
+      }
       .premium-link-card.card-featured:hover {
         border-color: rgba(255, 255, 255, 0.35);
-        box-shadow: 0 0 0 1px rgba(17, 57, 57, 0.35), 0 14px 34px rgba(17, 57, 57, 0.25);
-      }
-
-      /* Recommended Film Highlight Card */
-      .premium-link-card.card-recommended {
-        background-color: var(--bg-slate);
-        border-color: rgba(17, 57, 57, 0.32);
-        box-shadow: 0 6px 20px rgba(17, 57, 57, 0.06);
-      }
-      .premium-link-card.card-recommended:hover {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 1px rgba(17, 57, 57, 0.22), 0 12px 30px rgba(17, 57, 57, 0.12);
+        box-shadow: 0 0 0 1px rgba(17, 57, 57, 0.35), 0 16px 36px rgba(17, 57, 57, 0.24);
       }
 
       /* Card Arrow Action Circle */
       .card-arrow-circle {
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
         border-radius: 9999px;
         background-color: var(--bg-slate);
         border: 1px solid var(--border-light);
@@ -269,12 +328,14 @@
         color: var(--text-dark);
         transition: var(--transition);
         flex-shrink: 0;
+        position: relative;
+        z-index: 1;
       }
       .premium-link-card:hover .card-arrow-circle {
         background-color: var(--primary);
         color: #ffffff;
         border-color: var(--primary);
-        transform: translate(2px, -2px);
+        transform: translate(2px, -2px) scale(1.06);
       }
       .premium-link-card.card-featured .card-arrow-circle {
         background-color: rgba(255, 255, 255, 0.12);
@@ -298,11 +359,13 @@
         justify-content: center;
         flex-shrink: 0;
         transition: var(--transition);
+        position: relative;
+        z-index: 1;
       }
       .premium-link-card:hover .card-icon-box {
         background-color: var(--primary);
         color: #ffffff;
-        transform: scale(1.05);
+        transform: scale(1.06) rotate(-2deg);
       }
       .premium-link-card.card-featured .card-icon-box {
         background-color: rgba(255, 255, 255, 0.12);
@@ -313,86 +376,146 @@
         color: var(--primary);
       }
 
-      /* Staggered load animation */
-      @keyframes slideUpFadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(18px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
+      /* Social Tile Tactile Motion */
+      .social-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.32s var(--spring), border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.32s var(--spring);
+      }
+      .social-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+        background-color: #ffffff;
+        box-shadow: var(--shadow-md);
+      }
+      .social-card:active {
+        transform: scale(0.97);
       }
 
-      .stagger-item {
+      /* Scroll-triggered & Staggered Reveal */
+      .reveal-item {
         opacity: 0;
-        animation: slideUpFadeIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        animation-delay: calc(var(--stagger-index, 0) * 0.05s + 0.06s);
+        transform: translateY(18px);
+        transition: opacity 0.6s var(--spring), transform 0.6s var(--spring);
+        transition-delay: calc(var(--stagger-index, 0) * 55ms);
+      }
+      .reveal-item.is-visible {
+        opacity: 1;
+        transform: translateY(0);
       }
 
       @keyframes shimmerSweep {
         0% { transform: translateX(-160%) skewX(-20deg); }
-        40%, 100% { transform: translateX(260%) skewX(-20deg); }
+        42%, 100% { transform: translateX(260%) skewX(-20deg); }
       }
 
-      /* 3D Floating Perspective (Card Stack Specification 5) */
+      /* ============================================================== */
+      /* INTERACTIVE 3D PHOTO DECK (Responsive Aspect + Tilt + Swipe)   */
+      /* ============================================================== */
       .stack-container {
-        perspective: 1200px;
+        perspective: 1300px;
         position: relative;
         width: 100%;
-        max-width: 380px;
-        height: 250px;
+        max-width: 340px;
+        aspect-ratio: 4 / 3;
         margin: 0 auto;
         cursor: pointer;
+        touch-action: pan-y;
+        user-select: none;
       }
+      @media (min-width: 640px) {
+        .stack-container {
+          max-width: 400px;
+        }
+      }
+      @media (min-width: 1024px) {
+        .stack-container {
+          max-width: 420px;
+        }
+      }
+
       .stack-layer {
         position: absolute;
         inset: 0;
-        border-radius: var(--radius-md);
+        border-radius: var(--radius-lg);
         overflow: hidden;
         border: 1px solid var(--border-light);
         background: var(--bg-slate);
-        transition: transform 0.65s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+        transition: transform 0.68s var(--spring), opacity 0.62s var(--spring), box-shadow 0.5s ease;
         box-shadow: var(--shadow-md);
+        will-change: transform, opacity;
       }
       .stack-layer-1 {
-        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
         opacity: 1.0;
         z-index: 10;
         box-shadow: var(--shadow-active);
       }
       .stack-layer-2 {
-        transform: translate3d(24px, 14px, -40px) scale(0.93) rotate(3.5deg);
+        transform: translate3d(18px, 12px, -40px) scale(0.93) rotate(3.2deg);
         opacity: 0.88;
         z-index: 8;
       }
       .stack-layer-3 {
-        transform: translate3d(-22px, 24px, -80px) scale(0.86) rotate(-3.5deg);
+        transform: translate3d(-16px, 22px, -80px) scale(0.86) rotate(-3.2deg);
         opacity: 0.72;
         z-index: 6;
       }
 
+      @media (min-width: 640px) {
+        .stack-layer-2 {
+          transform: translate3d(24px, 14px, -40px) scale(0.93) rotate(3.5deg);
+        }
+        .stack-layer-3 {
+          transform: translate3d(-22px, 24px, -80px) scale(0.86) rotate(-3.5deg);
+        }
+      }
+
+      /* Ken Burns Hero Slideshow */
       @keyframes kenburns-subtle {
         0% { transform: scale(1.02); }
-        50% { transform: scale(1.06); }
+        50% { transform: scale(1.07); }
         100% { transform: scale(1.02); }
       }
       .animate-kenburns {
-        animation: kenburns-subtle 16s ease-in-out infinite alternate;
+        animation: kenburns-subtle 18s ease-in-out infinite alternate;
+      }
+
+      /* Modal Smooth Pop Entrance */
+      @keyframes modalPanelIn {
+        from {
+          opacity: 0;
+          transform: scale(0.94) translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      .modal-open .modal-panel {
+        animation: modalPanelIn 0.32s var(--spring) forwards;
       }
 
       /* Prefers Reduced Motion Accessibility */
       @media (prefers-reduced-motion: reduce) {
         .premium-link-card::before,
+        .hero-film-card::before,
         .animate-kenburns,
-        .stagger-item {
+        .hero-reveal {
           animation: none !important;
           opacity: 1 !important;
           transform: none !important;
+          filter: none !important;
+        }
+        .reveal-item {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
         }
         .premium-link-card:hover,
-        .premium-link-card:active {
+        .premium-link-card:active,
+        .hero-film-card:hover,
+        .social-card:hover {
           transform: none !important;
         }
       }
@@ -404,18 +527,18 @@
         background: #ffffff;
       }
       ::-webkit-scrollbar-thumb {
-        background: #e4eaea;
+        background: #d8e1e1;
         border-radius: 9999px;
       }
     </style>
   </head>
-  <body class="min-h-screen flex flex-col justify-between">
+  <body class="min-h-screen flex flex-col justify-between bg-[#FFFFFF] text-[#1A1A1A]">
 
     <!-- ============================================================== -->
-    <!-- 1. HERO SECTION — CINEMATIC BACKGROUND SLIDESHOW               -->
+    <!-- 1. HERO SECTION — FULL VIEWPORT CINEMATIC SHOWCASE             -->
     <!-- ============================================================== -->
-    <section id="hero-section" class="relative w-full min-h-[90vh] sm:min-h-screen flex flex-col justify-between overflow-hidden bg-[#0A0F0D] text-white">
-      
+    <section id="hero-section" class="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#0A0F0D] text-white">
+
       <!-- Background Slideshow Layer (8 Photographs) -->
       <div id="slideshow-container" class="absolute inset-0 z-0">
         <div class="slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100 z-10" data-index="0">
@@ -443,79 +566,83 @@
           <img src="https://i.postimg.cc/B6Rsqhp9/winter-album-sventa-13.jpg" alt="Photo 08" class="w-full h-full object-cover object-center" loading="lazy" referrerpolicy="no-referrer" />
         </div>
 
-        <!-- Overlays for Readability -->
-        <div class="absolute inset-0 z-20 bg-gradient-to-t from-black/85 via-black/45 to-black/60"></div>
+        <!-- Cinematic Gradient Scrim -->
+        <div class="absolute inset-0 z-20 bg-gradient-to-t from-black/85 via-black/40 to-black/60"></div>
       </div>
 
       <!-- Top Header Navigation (Single logo, NO duplicate text next to logo) -->
-      <div class="relative z-30 w-full max-w-[1200px] mx-auto px-6 pt-7 flex items-center justify-between">
-        <a href="#hero-section" class="inline-block transition-transform hover:scale-105" title="DP Logo">
-          <img src="https://i.postimg.cc/Xvc3zYGK/dp-logo.png" alt="DP Emblem" class="w-11 h-11 object-contain drop-shadow-md" referrerpolicy="no-referrer" />
+      <header class="relative z-30 w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-3">
+        <a href="#hero-section" class="inline-block transition-transform duration-300 hover:scale-105 active:scale-95" title="DP Logo">
+          <img src="https://i.postimg.cc/Xvc3zYGK/dp-logo.png" alt="DP Emblem" class="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow-md" referrerpolicy="no-referrer" />
         </a>
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
           <!-- Install Button (PWA) -->
-          <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#113939] hover:bg-[#F8FAFA] active:scale-95 text-xs font-bold shadow-md transition-all">
+          <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white text-[#113939] hover:bg-[#F8FAFA] active:scale-95 text-[11px] sm:text-xs font-bold shadow-md transition-all">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             <span>Install</span>
           </button>
 
           <!-- QR Code Button -->
-          <button onclick="openQRModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-semibold text-white backdrop-blur-md border border-white/20 transition-all" title="Show QR Code">
+          <button onclick="openQRModal()" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-semibold text-white backdrop-blur-md border border-white/20 transition-all" title="Show QR Code">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-            <span class="text-[11px] uppercase tracking-wider">QR Code</span>
+            <span class="text-[11px] uppercase tracking-wider">QR</span>
           </button>
 
-          <!-- Save Contact vCard (Name only) -->
-          <button onclick="downloadVCard()" class="btn-primary !py-1.5 !px-3.5 sm:!px-4 !text-xs" title="Save Contact">
+          <!-- Save Contact vCard -->
+          <button onclick="downloadVCard()" class="btn-primary !py-1.5 !px-3 sm:!px-4 !text-[11px] sm:!text-xs" title="Save Contact">
             <span>Save Contact</span>
           </button>
         </div>
-      </div>
+      </header>
 
       <!-- Main Hero Content -->
-      <div class="relative z-30 w-full max-w-xl mx-auto px-6 py-12 flex flex-col items-center text-center my-auto">
-        <h1 class="hero-title text-white mb-3">
+      <div class="relative z-30 w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-center text-center my-auto">
+        <h1 class="hero-title text-white mb-3 hero-reveal hero-reveal-delay-1">
           DP.LINK
         </h1>
 
-        <p class="text-xs sm:text-sm uppercase tracking-[0.35em] text-[#8A9696] font-semibold mb-8">
+        <p class="text-[11px] sm:text-sm uppercase tracking-[0.35em] text-[#C4CECE] font-semibold mb-8 sm:mb-10 hero-reveal hero-reveal-delay-2">
           SPACE. LIGHT. EMOTION.
         </p>
 
-        <!-- Top Film Recommendation (Immediately visible on arrival) -->
-        <div id="hero-film-recommendation" class="w-full max-w-md">
-          <a href="https://films.dominikphotofficial.lt/en/filmography/frozen-time-what-if" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-3.5 w-full px-4 py-3.5 rounded-[14px] bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/25 hover:border-white/50 text-left transition-all duration-300 hover:-translate-y-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-[10px] bg-[#113939] text-white flex items-center justify-center shrink-0 border border-white/15">
+        <!-- Top Film Recommendation (Immediately visible on arrival, phone & desktop) -->
+        <div id="hero-film-recommendation" class="w-full max-w-md hero-reveal hero-reveal-delay-3">
+          <a href="https://films.dominikphotofficial.lt/en/filmography/frozen-time-what-if" target="_blank" rel="noopener noreferrer" class="hero-film-card group flex items-center justify-between gap-3.5 w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-[16px] bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/25 hover:border-white/55 text-left shadow-[0_14px_36px_rgba(0,0,0,0.32)]">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] bg-[#113939] text-white flex items-center justify-center shrink-0 border border-white/20 transition-transform duration-300 group-hover:scale-105">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 2-5h14l-2 5H4Z"/><path d="m4 11 16 0v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/><path d="m6.5 6 3 5"/><path d="m11.5 6 3 5"/><path d="m16.5 6 3 5"/></svg>
               </div>
               <div class="min-w-0">
-                <div class="text-[10px] uppercase tracking-[0.16em] text-white/75 font-bold">Recommended</div>
+                <div class="text-[10px] uppercase tracking-[0.18em] text-white/80 font-bold">Recommended</div>
                 <div class="text-sm sm:text-base font-bold text-white truncate">Frozen Time: What If</div>
               </div>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#113939] text-xs font-bold shrink-0 transition-transform group-hover:scale-105">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white text-[#113939] text-xs font-bold shrink-0 transition-transform duration-300 group-hover:scale-105">
               <span>Watch</span>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+              <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
             </span>
           </a>
         </div>
       </div>
 
-      <!-- Bottom Indicators & Controls -->
-      <div class="relative z-30 w-full max-w-[1200px] mx-auto px-6 pb-6 pt-2">
-        <div class="flex items-center justify-between text-xs text-[#8A9696]">
-          <div class="flex items-center gap-2">
+      <!-- Bottom Indicators & Slide Progress Controls -->
+      <div class="relative z-30 w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 pb-5 sm:pb-7 pt-2">
+        <div class="flex items-center justify-between gap-4 text-xs text-[#C4CECE]">
+          <div class="flex items-center gap-3">
             <span id="slide-counter" class="font-mono text-white text-xs">01 / 08</span>
+            <!-- Interactive 8-segment bar (desktop & tablet) -->
+            <div id="slide-dots" class="hidden sm:flex items-center gap-1.5" aria-label="Slideshow navigation">
+              <!-- Populated dynamically -->
+            </div>
           </div>
 
-          <a href="#links" class="flex items-center gap-1.5 text-white/80 hover:text-white uppercase tracking-[0.25em] text-[11px] font-medium">
+          <a href="#links" class="flex items-center gap-1.5 text-white/85 hover:text-white uppercase tracking-[0.25em] text-[11px] font-semibold transition-colors">
             <span>Links</span>
             <svg class="w-3.5 h-3.5 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
           </a>
 
-          <button onclick="togglePlayPause()" id="play-pause-btn" class="hover:text-white transition-colors text-[11px] uppercase tracking-wider">
+          <button onclick="togglePlayPause()" id="play-pause-btn" class="hover:text-white transition-colors text-[11px] uppercase tracking-wider font-medium">
             <span id="play-pause-text">Pause</span>
           </button>
         </div>
@@ -523,77 +650,84 @@
     </section>
 
     <!-- ============================================================== -->
-    <!-- 2. MAIN DIGITAL BUSINESS CARD CONTAINER (1200px Grid)         -->
+    <!-- 2. EDITORIAL RESPONSIVE GRID (Mobile 1-Col / Desktop 2-Col)    -->
     <!-- ============================================================== -->
-    <main id="links" class="w-full max-w-[1200px] mx-auto px-6 pt-14 pb-16 flex flex-col items-center bg-[#FFFFFF]">
+    <main id="links" class="w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-20 bg-[#FFFFFF]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
-      <!-- 3D Floating Perspective (Card Stack) -->
-      <div class="w-full mb-12 flex flex-col items-center">
-        <div id="photo-stack" class="stack-container" role="button" tabindex="0" onclick="cyclePhotoStack()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cyclePhotoStack();}" aria-label="Cycle photo stack">
-          <!-- Layer 1: Top Layer (Active) -->
-          <div id="deck-card-0" class="stack-layer stack-layer-1">
-            <img src="https://i.postimg.cc/FKJ0hGDh/Love.jpg" alt="Love" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+        <!-- Interactive 3D Photo Stack (Top on Mobile, Left Col Row 1 on Desktop) -->
+        <section class="lg:col-span-5 lg:row-start-1 flex flex-col items-center reveal-item">
+          <div id="photo-stack" class="stack-container" role="button" tabindex="0" onclick="cyclePhotoStack()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cyclePhotoStack();}" aria-label="Cycle photo stack">
+            <!-- Layer 1 -->
+            <div id="deck-card-0" class="stack-layer stack-layer-1">
+              <img src="https://i.postimg.cc/FKJ0hGDh/Love.jpg" alt="Love" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+            </div>
+            <!-- Layer 2 -->
+            <div id="deck-card-1" class="stack-layer stack-layer-2">
+              <img src="https://i.postimg.cc/QxMVRk59/LATVIJA-2025-04.jpg" alt="Latvija" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+            </div>
+            <!-- Layer 3 -->
+            <div id="deck-card-2" class="stack-layer stack-layer-3">
+              <img src="https://i.postimg.cc/B6Rsqhp9/winter-album-sventa-13.jpg" alt="Winter" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+            </div>
           </div>
-          <!-- Layer 2: Second Layer (Offset Right) -->
-          <div id="deck-card-1" class="stack-layer stack-layer-2">
-            <img src="https://i.postimg.cc/QxMVRk59/LATVIJA-2025-04.jpg" alt="Latvija" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+
+          <!-- Clean Interactive Deck Controls -->
+          <div class="mt-6 flex items-center justify-center gap-4">
+            <button type="button" onclick="prevPhotoStack()" class="w-8 h-8 rounded-full border border-[#E4EAEA] bg-[#F8FAFA] hover:border-[#113939] hover:bg-white text-[#1A1A1A] flex items-center justify-center transition-all active:scale-90" aria-label="Previous photo">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span id="stack-counter" class="text-[11px] font-mono text-[#5E6D6D] tracking-widest min-w-[46px] text-center">
+              01 / 03
+            </span>
+            <button type="button" onclick="cyclePhotoStack()" class="w-8 h-8 rounded-full border border-[#E4EAEA] bg-[#F8FAFA] hover:border-[#113939] hover:bg-white text-[#1A1A1A] flex items-center justify-center transition-all active:scale-90" aria-label="Next photo">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
           </div>
-          <!-- Layer 3: Third Layer (Offset Left) -->
-          <div id="deck-card-2" class="stack-layer stack-layer-3">
-            <img src="https://i.postimg.cc/B6Rsqhp9/winter-album-sventa-13.jpg" alt="Winter" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
+        </section>
+
+        <!-- Links + Socials Column (Middle on Mobile, Right Main Column on Desktop) -->
+        <section class="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 space-y-7">
+          <!-- Dynamic Links List -->
+          <div id="links-container" class="w-full space-y-3.5">
+            <!-- Rendered dynamically from SITE_CONFIG.links -->
           </div>
-        </div>
-        <p id="stack-counter" class="text-[11px] font-mono text-[#8A9696] tracking-widest mt-5">
-          01 / 03
-        </p>
-      </div>
 
-      <!-- ============================================================ -->
-      <!-- DYNAMIC CONFIG-DRIVEN LINKS LIST                             -->
-      <!-- Built from SITE_CONFIG.links with animated shimmer & glow    -->
-      <!-- ============================================================ -->
-      <div id="links-container" class="w-full max-w-xl space-y-3.5">
-        <!-- Rendered dynamically by JavaScript from SITE_CONFIG.links -->
-      </div>
+          <!-- Social Channels Grid (1 col tiny phones -> 2 cols mobile/desktop) -->
+          <div id="socials-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Rendered dynamically from SITE_CONFIG.socials -->
+          </div>
+        </section>
 
-      <!-- ============================================================ -->
-      <!-- SOCIAL CHANNELS (Instagram, TikTok, YouTube, Behance)        -->
-      <!-- ============================================================ -->
-      <div class="w-full max-w-xl my-8">
-        <div id="socials-container" class="grid grid-cols-2 gap-3">
-          <!-- Rendered dynamically from SITE_CONFIG.socials -->
-        </div>
-      </div>
+        <!-- Direct Contact Card (Bottom on Mobile, Left Col Row 2 on Desktop) -->
+        <section class="lg:col-span-5 lg:row-start-2 w-full rounded-[20px] bg-[#F8FAFA] border border-[#E4EAEA] p-5 sm:p-6 text-center reveal-item">
+          <h3 class="card-title text-[#1A1A1A] mb-4">
+            Contacts
+          </h3>
 
-      <!-- ============================================================ -->
-      <!-- DIRECT CONTACT SECTION (Official mailto & Contacts link)     -->
-      <!-- ============================================================ -->
-      <div class="w-full max-w-xl rounded-[20px] bg-[#F8FAFA] border border-[#E4EAEA] p-6 text-center">
-        <h3 class="card-title text-[#1A1A1A] mb-4">
-          Contacts
-        </h3>
+          <!-- Mailto Link with Copy Button -->
+          <div class="mb-3.5 flex items-center justify-between gap-2.5 p-3 rounded-[14px] bg-white border border-[#E4EAEA]">
+            <a href="mailto:info@dominikphotofficial.lt" class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#1A1A1A] hover:text-[#113939] truncate">
+              <svg class="w-4 h-4 text-[#113939] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span class="truncate">info@dominikphotofficial.lt</span>
+            </a>
+            <button onclick="copyText('info@dominikphotofficial.lt', 'Email copied')" class="px-3 py-1.5 rounded-full bg-[#F8FAFA] hover:bg-[#E4EAEA] active:scale-95 text-xs font-bold text-[#113939] transition-all shrink-0">
+              Copy
+            </button>
+          </div>
 
-        <!-- Mailto Link with Copy Button -->
-        <div class="mb-3.5 flex items-center justify-between gap-3 p-3 rounded-[14px] bg-white border border-[#E4EAEA]">
-          <a href="mailto:info@dominikphotofficial.lt" class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#1A1A1A] hover:text-[#113939] truncate">
-            <svg class="w-4 h-4 text-[#113939] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <span class="truncate">info@dominikphotofficial.lt</span>
+          <a href="https://dominikphotofficial.lt/contacts/" target="_blank" rel="noopener noreferrer" class="btn-primary w-full !text-xs">
+            <span>Contact Form</span>
           </a>
-          <button onclick="copyText('info@dominikphotofficial.lt', 'Email copied')" class="px-3 py-1.5 rounded-full bg-[#F8FAFA] hover:bg-[#E4EAEA] text-xs font-bold text-[#113939] transition-colors shrink-0">
-            Copy
-          </button>
-        </div>
+        </section>
 
-        <a href="https://dominikphotofficial.lt/contacts/" target="_blank" rel="noopener noreferrer" class="btn-primary w-full !text-xs">
-          <span>Contact Form</span>
-        </a>
       </div>
     </main>
 
     <!-- ============================================================== -->
     <!-- 3. FOOTER                                                      -->
     <!-- ============================================================== -->
-    <footer class="w-full border-t border-[#E4EAEA] bg-[#F8FAFA] py-8 px-6 text-center">
+    <footer class="w-full border-t border-[#E4EAEA] bg-[#F8FAFA] py-8 px-4 sm:px-6 text-center">
       <div class="text-xs font-bold tracking-widest uppercase text-[#1A1A1A] mb-1.5">
         DP.LINK
       </div>
@@ -605,10 +739,10 @@
     <!-- ============================================================== -->
     <!-- 4. MODALS: FILM AWARD MODAL, QR SHARE & PWA GUIDE              -->
     <!-- ============================================================== -->
-    
-    <!-- Film Award Modal (Factual AISFF details, zero repetition) -->
-    <div id="film-award-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity">
-      <div class="relative w-full max-w-sm rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-[#1A1A1A] shadow-2xl transition-all">
+
+    <!-- Film Award Modal (Factual AISFF details) -->
+    <div id="film-award-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div class="modal-panel relative w-full max-w-sm rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-[#1A1A1A] shadow-2xl">
         <button onclick="closeFilmAwardModal()" class="absolute top-4 right-4 p-2 rounded-full text-[#5E6D6D] hover:text-[#1A1A1A] hover:bg-[#F8FAFA] transition-colors" aria-label="Close">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
         </button>
@@ -655,8 +789,8 @@
     </div>
 
     <!-- QR Share Modal (References assets/qr.png with fallback & direct download) -->
-    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-opacity">
-      <div class="relative w-full max-w-xs rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-center text-[#1A1A1A] shadow-[0_20px_50px_rgba(17,57,57,0.22)]">
+    <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+      <div class="modal-panel relative w-full max-w-xs rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-center text-[#1A1A1A] shadow-[0_20px_50px_rgba(17,57,57,0.22)]">
         <button onclick="closeQRModal()" class="absolute top-4 right-4 p-1.5 rounded-full text-[#5E6D6D] hover:text-[#1A1A1A] transition-colors" aria-label="Close">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
         </button>
@@ -687,7 +821,7 @@
 
     <!-- PWA Install Guide Modal (iOS Safari) -->
     <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div class="relative w-full max-w-sm rounded-[20px] bg-white p-6 shadow-2xl border border-[#E4EAEA] text-center">
+      <div class="modal-panel relative w-full max-w-sm rounded-[20px] bg-white p-6 shadow-2xl border border-[#E4EAEA] text-center">
         <button onclick="closePWAGuide()" class="absolute top-4 right-4 p-1.5 rounded-full text-[#5E6D6D] hover:text-[#1A1A1A] transition-colors" aria-label="Close">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
         </button>
@@ -712,14 +846,13 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- 5. JAVASCRIPT CONFIGURATION & LOGIC                            -->
+    <!-- 5. JAVASCRIPT CONFIGURATION & SMOOTH INTERACTIONS              -->
     <!-- ============================================================== -->
     <script>
       /* ============================================================== */
-      /* SITE CONFIGURATION: Exactly factual data                       */
+      /* SITE CONFIGURATION: Factual Data & Links                       */
       /* ============================================================== */
       const SITE_CONFIG = {
-        // Exactly ONE film award with only the facts specified:
         filmAward: {
           film: 'Frozen Time: What If',
           award: '1st place (Student Category)',
@@ -831,29 +964,38 @@
       };
 
       /* ============================================================== */
-      /* RENDER DYNAMIC LINKS & SOCIALS                                 */
+      /* RENDER DYNAMIC CONTENT                                         */
       /* ============================================================== */
       function renderFeaturedFilm() {
         const container = document.getElementById('hero-film-recommendation');
         const film = SITE_CONFIG.featuredFilm;
         if (!container || !film) return;
         container.innerHTML = `
-          <a href="${film.url}" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-3.5 w-full px-4 py-3.5 rounded-[14px] bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/25 hover:border-white/50 text-left transition-all duration-300 hover:-translate-y-0.5 shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-[10px] bg-[#113939] text-white flex items-center justify-center shrink-0 border border-white/15">
+          <a href="${film.url}" target="_blank" rel="noopener noreferrer" class="hero-film-card group flex items-center justify-between gap-3.5 w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-[16px] bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/25 hover:border-white/55 text-left shadow-[0_14px_36px_rgba(0,0,0,0.32)]">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-[11px] bg-[#113939] text-white flex items-center justify-center shrink-0 border border-white/20 transition-transform duration-300 group-hover:scale-105">
                 ${ICONS.film}
               </div>
               <div class="min-w-0">
-                <div class="text-[10px] uppercase tracking-[0.16em] text-white/75 font-bold">${film.badge}</div>
+                <div class="text-[10px] uppercase tracking-[0.18em] text-white/80 font-bold">${film.badge}</div>
                 <div class="text-sm sm:text-base font-bold text-white truncate">${film.label}</div>
               </div>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#113939] text-xs font-bold shrink-0 transition-transform group-hover:scale-105">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white text-[#113939] text-xs font-bold shrink-0 transition-transform duration-300 group-hover:scale-105">
               <span>${film.cta}</span>
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+              <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
             </span>
           </a>
         `;
+      }
+
+      function attachSpotlight(el) {
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
       }
 
       function renderLinks() {
@@ -864,8 +1006,7 @@
         SITE_CONFIG.links.forEach((item, index) => {
           const iconSvg = ICONS[item.icon] || ICONS.globe;
           const isFeatured = item.featured === true;
-          const isRecommended = item.recommended === true;
-          
+
           let cardEl;
           if (item.type === 'action') {
             cardEl = document.createElement('button');
@@ -878,21 +1019,16 @@
             cardEl.rel = 'noopener noreferrer';
           }
 
-          cardEl.className = `premium-link-card stagger-item ${isFeatured ? 'card-featured' : ''} ${isRecommended ? 'card-recommended' : ''}`;
+          cardEl.className = `premium-link-card reveal-item ${isFeatured ? 'card-featured' : ''}`;
           cardEl.style.setProperty('--stagger-index', index);
 
-          const badgeHtml = item.badge
-            ? `<div class="mb-1"><span class="badge-category ${isRecommended ? '!bg-[#113939] !text-white' : isFeatured ? '!bg-white/15 !text-white' : ''}">${item.badge}</span></div>`
-            : '';
-
           cardEl.innerHTML = `
-            <div class="flex items-center gap-3.5 min-w-0">
+            <div class="flex items-center gap-3.5 min-w-0 relative z-[1]">
               <div class="card-icon-box">
                 ${iconSvg}
               </div>
               <div class="min-w-0">
-                ${badgeHtml}
-                <h3 class="card-title text-[1.02rem] sm:text-[1.08rem] ${isFeatured ? 'text-white' : 'text-[#1A1A1A]'} truncate">
+                <h3 class="card-title text-[1rem] sm:text-[1.08rem] ${isFeatured ? 'text-white' : 'text-[#1A1A1A]'} truncate">
                   ${item.label}
                 </h3>
                 <p class="text-xs ${isFeatured ? 'text-white/75' : 'text-[#5E6D6D]'} truncate mt-0.5">
@@ -905,6 +1041,7 @@
             </div>
           `;
 
+          attachSpotlight(cardEl);
           container.appendChild(cardEl);
         });
       }
@@ -920,11 +1057,11 @@
           a.href = item.url;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
-          a.className = 'stagger-item flex items-center gap-3 p-3.5 rounded-[14px] bg-[#F8FAFA] border border-[#E4EAEA] hover:border-[#113939] hover:bg-white active:scale-95 transition-all text-decoration-none';
+          a.className = 'social-card reveal-item flex items-center gap-3 p-3.5 rounded-[14px] bg-[#F8FAFA] border border-[#E4EAEA] text-decoration-none';
           a.style.setProperty('--stagger-index', index + SITE_CONFIG.links.length);
 
           a.innerHTML = `
-            <div class="w-7 h-7 rounded-lg bg-white border border-[#E4EAEA] flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-lg bg-white border border-[#E4EAEA] flex items-center justify-center shrink-0">
               ${iconSvg}
             </div>
             <div class="min-w-0">
@@ -934,6 +1071,27 @@
           `;
           container.appendChild(a);
         });
+      }
+
+      /* ============================================================== */
+      /* SCROLL REVEAL OBSERVER (SMOOTH UI)                             */
+      /* ============================================================== */
+      function initScrollReveal() {
+        const items = document.querySelectorAll('.reveal-item');
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          items.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+        items.forEach((el) => observer.observe(el));
       }
 
       /* ============================================================== */
@@ -951,14 +1109,14 @@
         document.getElementById('award-location-name').textContent = info.place;
 
         modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.add('flex', 'modal-open');
       }
 
       function closeFilmAwardModal() {
         const modal = document.getElementById('film-award-modal');
         if (modal) {
           modal.classList.add('hidden');
-          modal.classList.remove('flex');
+          modal.classList.remove('flex', 'modal-open');
         }
       }
 
@@ -971,14 +1129,14 @@
       function openQRModal() {
         if (qrModal) {
           qrModal.classList.remove('hidden');
-          qrModal.classList.add('flex');
+          qrModal.classList.add('flex', 'modal-open');
         }
       }
 
       function closeQRModal() {
         if (qrModal) {
           qrModal.classList.add('hidden');
-          qrModal.classList.remove('flex');
+          qrModal.classList.remove('flex', 'modal-open');
         }
       }
 
@@ -1036,16 +1194,34 @@
       }
 
       /* ============================================================== */
-      /* SLIDESHOW ENGINE (8 Photographs, Ken Burns, Fade Transition)   */
+      /* SLIDESHOW ENGINE (8 Photographs + Interactive Progress Dots)   */
       /* ============================================================== */
       const slides = document.querySelectorAll('.slide');
       const counterEl = document.getElementById('slide-counter');
+      const slideDotsContainer = document.getElementById('slide-dots');
       const playPauseText = document.getElementById('play-pause-text');
       let currentSlide = 0;
       let isPlaying = true;
       let slideInterval = null;
 
+      function renderSlideDots() {
+        if (!slideDotsContainer) return;
+        slideDotsContainer.innerHTML = '';
+        slides.forEach((_, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `Photo ${idx + 1}`);
+          btn.className = `h-[3px] rounded-full transition-all duration-300 ${idx === currentSlide ? 'w-6 bg-white' : 'w-2.5 bg-white/35 hover:bg-white/65'}`;
+          btn.onclick = () => {
+            updateSlide(idx);
+            if (isPlaying) startSlideshow();
+          };
+          slideDotsContainer.appendChild(btn);
+        });
+      }
+
       function updateSlide(newIndex) {
+        if (!slides.length) return;
         slides[currentSlide].classList.remove('opacity-100', 'z-10');
         slides[currentSlide].classList.add('opacity-0', 'z-0', 'pointer-events-none');
         const prevImg = slides[currentSlide].querySelector('img');
@@ -1061,10 +1237,10 @@
         if (counterEl) {
           counterEl.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
         }
+        renderSlideDots();
       }
 
       function nextSlide() {
-        if (!slides.length) return;
         updateSlide(currentSlide + 1);
       }
 
@@ -1084,12 +1260,14 @@
         }
       }
 
+      renderSlideDots();
       startSlideshow();
 
       /* ============================================================== */
-      /* 3D FLOATING PERSPECTIVE (Card Stack Shuffle)                   */
+      /* 3D FLOATING PHOTO STACK (Click + Touch Swipe + Pointer Tilt)   */
       /* ============================================================== */
       let activeDeckPos = 0;
+      const photoStackEl = document.getElementById('photo-stack');
       const deckCards = [
         document.getElementById('deck-card-0'),
         document.getElementById('deck-card-1'),
@@ -1097,12 +1275,13 @@
       ];
       const stackCounterEl = document.getElementById('stack-counter');
 
-      function cyclePhotoStack() {
-        activeDeckPos = (activeDeckPos + 1) % 3;
+      function applyDeckClasses() {
         deckCards.forEach((card, idx) => {
           if (!card) return;
           const relPos = (idx - activeDeckPos + 3) % 3;
           card.classList.remove('stack-layer-1', 'stack-layer-2', 'stack-layer-3');
+          card.style.removeProperty('--tilt-x');
+          card.style.removeProperty('--tilt-y');
           if (relPos === 0) {
             card.classList.add('stack-layer-1');
           } else if (relPos === 1) {
@@ -1113,6 +1292,68 @@
         });
         if (stackCounterEl) {
           stackCounterEl.textContent = `0${activeDeckPos + 1} / 03`;
+        }
+      }
+
+      function cyclePhotoStack() {
+        activeDeckPos = (activeDeckPos + 1) % 3;
+        applyDeckClasses();
+      }
+
+      function prevPhotoStack() {
+        activeDeckPos = (activeDeckPos + 2) % 3;
+        applyDeckClasses();
+      }
+
+      // Touch swipe & 3D pointer tilt for Photo Stack
+      if (photoStackEl) {
+        let touchStartX = 0;
+        let swiped = false;
+
+        photoStackEl.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length) {
+            touchStartX = e.touches[0].clientX;
+            swiped = false;
+          }
+        }, { passive: true });
+
+        photoStackEl.addEventListener('touchend', (e) => {
+          if (e.changedTouches && e.changedTouches.length) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 36) {
+              swiped = true;
+              if (dx < 0) cyclePhotoStack();
+              else prevPhotoStack();
+            }
+          }
+        }, { passive: true });
+
+        photoStackEl.addEventListener('click', (e) => {
+          if (swiped) {
+            e.preventDefault();
+            e.stopPropagation();
+            swiped = false;
+          }
+        }, true);
+
+        if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          photoStackEl.addEventListener('mousemove', (e) => {
+            const rect = photoStackEl.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            const topCard = deckCards[activeDeckPos];
+            if (topCard) {
+              topCard.style.setProperty('--tilt-x', `${(-ny * 6).toFixed(2)}deg`);
+              topCard.style.setProperty('--tilt-y', `${(nx * 6).toFixed(2)}deg`);
+            }
+          });
+          photoStackEl.addEventListener('mouseleave', () => {
+            const topCard = deckCards[activeDeckPos];
+            if (topCard) {
+              topCard.style.setProperty('--tilt-x', '0deg');
+              topCard.style.setProperty('--tilt-y', '0deg');
+            }
+          });
         }
       }
 
@@ -1148,7 +1389,7 @@
           const guide = document.getElementById('pwa-guide-modal');
           if (guide) {
             guide.classList.remove('hidden');
-            guide.classList.add('flex');
+            guide.classList.add('flex', 'modal-open');
           }
         }
       }
@@ -1157,7 +1398,7 @@
         const guide = document.getElementById('pwa-guide-modal');
         if (guide) {
           guide.classList.add('hidden');
-          guide.classList.remove('flex');
+          guide.classList.remove('flex', 'modal-open');
         }
       }
 
@@ -1214,6 +1455,7 @@
         renderFeaturedFilm();
         renderLinks();
         renderSocials();
+        initScrollReveal();
       }
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initApp, { once: true });
