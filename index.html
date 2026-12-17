@@ -496,6 +496,36 @@
         animation: modalPanelIn 0.32s var(--spring) forwards;
       }
 
+      /* Film Award Modal: Spring Scale + Smooth Backdrop Blur Transition */
+      .award-modal-backdrop {
+        opacity: 0;
+        background-color: rgba(10, 15, 13, 0);
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+        transition: opacity 0.34s var(--spring),
+                    background-color 0.34s var(--spring),
+                    backdrop-filter 0.38s var(--spring),
+                    -webkit-backdrop-filter 0.38s var(--spring);
+      }
+      .award-modal-backdrop.modal-open {
+        opacity: 1;
+        background-color: rgba(10, 15, 13, 0.72);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .award-modal-backdrop .modal-panel {
+        opacity: 0;
+        transform: scale(0.9) translateY(16px);
+        transition: transform 0.48s cubic-bezier(0.16, 1.18, 0.3, 1),
+                    opacity 0.28s ease;
+        will-change: transform, opacity;
+      }
+      .award-modal-backdrop.modal-open .modal-panel {
+        animation: none;
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+
       /* Prefers Reduced Motion Accessibility */
       @media (prefers-reduced-motion: reduce) {
         .premium-link-card::before,
@@ -511,6 +541,11 @@
           opacity: 1 !important;
           transform: none !important;
           transition: none !important;
+        }
+        .award-modal-backdrop,
+        .award-modal-backdrop .modal-panel {
+          transition: none !important;
+          transform: none !important;
         }
         .premium-link-card:hover,
         .premium-link-card:active,
@@ -741,7 +776,7 @@
     <!-- ============================================================== -->
 
     <!-- Film Award Modal (Factual AISFF details) -->
-    <div id="film-award-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div id="film-award-modal" class="award-modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
       <div class="modal-panel relative w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-[#1A1A1A] shadow-2xl">
         <button onclick="closeFilmAwardModal()" class="absolute top-4 right-4 p-2 rounded-full text-[#5E6D6D] hover:text-[#1A1A1A] hover:bg-[#F8FAFA] transition-colors" aria-label="Close">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
@@ -1148,9 +1183,16 @@
         section.classList.remove('hidden');
       }
 
+      let awardModalCloseTimer = null;
+
       function openFilmAwardModal() {
         const modal = document.getElementById('film-award-modal');
         if (!modal) return;
+
+        if (awardModalCloseTimer) {
+          clearTimeout(awardModalCloseTimer);
+          awardModalCloseTimer = null;
+        }
 
         const info = SITE_CONFIG.filmAward;
         document.getElementById('award-film-name').textContent = info.film;
@@ -1161,16 +1203,32 @@
 
         renderPressQuotes();
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex', 'modal-open');
+        modal.classList.remove('hidden', 'modal-open');
+        modal.classList.add('flex');
+        void modal.offsetWidth;
+        requestAnimationFrame(() => {
+          modal.classList.add('modal-open');
+        });
       }
 
       function closeFilmAwardModal() {
         const modal = document.getElementById('film-award-modal');
-        if (modal) {
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        modal.classList.remove('modal-open');
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           modal.classList.add('hidden');
-          modal.classList.remove('flex', 'modal-open');
+          modal.classList.remove('flex');
+          return;
         }
+
+        if (awardModalCloseTimer) clearTimeout(awardModalCloseTimer);
+        awardModalCloseTimer = setTimeout(() => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          awardModalCloseTimer = null;
+        }, 320);
       }
 
       /* ============================================================== */
