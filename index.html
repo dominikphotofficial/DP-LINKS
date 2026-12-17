@@ -742,7 +742,7 @@
 
     <!-- Film Award Modal (Factual AISFF details) -->
     <div id="film-award-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-      <div class="modal-panel relative w-full max-w-sm rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-[#1A1A1A] shadow-2xl">
+      <div class="modal-panel relative w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-[20px] bg-white border border-[#E4EAEA] p-6 text-[#1A1A1A] shadow-2xl">
         <button onclick="closeFilmAwardModal()" class="absolute top-4 right-4 p-2 rounded-full text-[#5E6D6D] hover:text-[#1A1A1A] hover:bg-[#F8FAFA] transition-colors" aria-label="Close">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
         </button>
@@ -773,6 +773,16 @@
           <div class="flex items-start justify-between gap-3">
             <span class="text-[#5E6D6D] shrink-0">Location</span>
             <span id="award-location-name" class="text-right">The festival was held at school</span>
+          </div>
+        </div>
+
+        <!-- Press Quotes & Festival Testimonials (Rendered from SITE_CONFIG.pressQuotes when provided) -->
+        <div id="press-quotes-section" class="hidden text-left mb-5">
+          <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#5E6D6D] mb-2">
+            Festival Testimonials &amp; Press
+          </div>
+          <div id="press-quotes-list" class="space-y-2.5">
+            <!-- Populated dynamically from SITE_CONFIG.pressQuotes -->
           </div>
         </div>
 
@@ -860,6 +870,10 @@
           date: '30 April 2026',
           place: 'The festival was held at school'
         },
+
+        // Press Quotes & Festival Testimonials (Add verified quotes here; rendered below the award details in #film-award-modal)
+        // Item shape: { quote: '...', source: '...', role: '...' }
+        pressQuotes: [],
 
         // Featured top recommendation (rendered in the Hero above the fold):
         featuredFilm: {
@@ -1095,8 +1109,45 @@
       }
 
       /* ============================================================== */
-      /* FILM AWARD MODAL LOGIC (EXACT FACTS ONLY)                      */
+      /* FILM AWARD & PRESS TESTIMONIALS MODAL LOGIC (EXACT FACTS ONLY) */
       /* ============================================================== */
+      function renderPressQuotes() {
+        const section = document.getElementById('press-quotes-section');
+        const list = document.getElementById('press-quotes-list');
+        if (!section || !list) return;
+
+        const quotes = Array.isArray(SITE_CONFIG.pressQuotes)
+          ? SITE_CONFIG.pressQuotes.filter((item) => item && item.quote)
+          : [];
+
+        list.innerHTML = '';
+        if (quotes.length === 0) {
+          section.classList.add('hidden');
+          return;
+        }
+
+        quotes.forEach((item) => {
+          const card = document.createElement('blockquote');
+          card.className = 'p-3.5 rounded-[12px] bg-[#F8FAFA] border border-[#E4EAEA] text-xs text-[#1A1A1A]';
+
+          const quoteEl = document.createElement('p');
+          quoteEl.className = 'leading-relaxed text-[#1A1A1A]';
+          quoteEl.textContent = `"${item.quote}"`;
+          card.appendChild(quoteEl);
+
+          if (item.source || item.role) {
+            const footerEl = document.createElement('footer');
+            footerEl.className = 'mt-2 text-[11px] text-[#5E6D6D] font-semibold';
+            footerEl.textContent = [item.source, item.role].filter(Boolean).join(' · ');
+            card.appendChild(footerEl);
+          }
+
+          list.appendChild(card);
+        });
+
+        section.classList.remove('hidden');
+      }
+
       function openFilmAwardModal() {
         const modal = document.getElementById('film-award-modal');
         if (!modal) return;
@@ -1107,6 +1158,8 @@
         document.getElementById('award-festival-name').textContent = info.festival;
         document.getElementById('award-date-name').textContent = info.date;
         document.getElementById('award-location-name').textContent = info.place;
+
+        renderPressQuotes();
 
         modal.classList.remove('hidden');
         modal.classList.add('flex', 'modal-open');
@@ -1455,6 +1508,7 @@
         renderFeaturedFilm();
         renderLinks();
         renderSocials();
+        renderPressQuotes();
         initScrollReveal();
       }
       if (document.readyState === 'loading') {
