@@ -526,6 +526,50 @@
         transform: scale(1) translateY(0);
       }
 
+      /* Lightbox Zoom Preview Modal */
+      .lightbox-backdrop {
+        opacity: 0;
+        background-color: rgba(8, 12, 11, 0);
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+        transition: opacity 0.32s var(--spring),
+                    background-color 0.32s var(--spring),
+                    backdrop-filter 0.38s var(--spring),
+                    -webkit-backdrop-filter 0.38s var(--spring);
+      }
+      .lightbox-backdrop.modal-open {
+        opacity: 1;
+        background-color: rgba(8, 12, 11, 0.90);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+      .lightbox-backdrop .modal-panel {
+        opacity: 0;
+        transform: scale(0.92) translateY(12px);
+        transition: transform 0.46s cubic-bezier(0.16, 1.18, 0.3, 1),
+                    opacity 0.28s ease;
+        will-change: transform, opacity;
+      }
+      .lightbox-backdrop.modal-open .modal-panel {
+        animation: none;
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      #lightbox-img {
+        transform: scale(1);
+        transform-origin: var(--zx, 50%) var(--zy, 50%);
+        transition: transform 0.4s var(--spring), opacity 0.22s ease;
+        cursor: zoom-in;
+        will-change: transform;
+      }
+      #lightbox-stage.is-zoomed #lightbox-img {
+        transform: scale(1.85);
+        cursor: zoom-out;
+      }
+      .stack-layer {
+        cursor: zoom-in;
+      }
+
       /* Prefers Reduced Motion Accessibility */
       @media (prefers-reduced-motion: reduce) {
         .premium-link-card::before,
@@ -543,9 +587,15 @@
           transition: none !important;
         }
         .award-modal-backdrop,
-        .award-modal-backdrop .modal-panel {
+        .award-modal-backdrop .modal-panel,
+        .lightbox-backdrop,
+        .lightbox-backdrop .modal-panel,
+        #lightbox-img {
           transition: none !important;
           transform: none !important;
+        }
+        #lightbox-stage.is-zoomed #lightbox-img {
+          transform: scale(1.6) !important;
         }
         .premium-link-card:hover,
         .premium-link-card:active,
@@ -572,7 +622,7 @@
     <!-- ============================================================== -->
     <!-- 1. HERO SECTION — FULL VIEWPORT CINEMATIC SHOWCASE             -->
     <!-- ============================================================== -->
-    <section id="hero-section" class="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#0A0F0D] text-white">
+    <section id="hero-section" class="relative w-full min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#0A0F0D] text-white cursor-zoom-in">
 
       <!-- Background Slideshow Layer (8 Photographs) -->
       <div id="slideshow-container" class="absolute inset-0 z-0">
@@ -606,7 +656,7 @@
       </div>
 
       <!-- Top Header Navigation (Single logo, NO duplicate text next to logo) -->
-      <header class="relative z-30 w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-3">
+      <header class="relative z-30 w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-3 cursor-default">
         <a href="#hero-section" class="inline-block transition-transform duration-300 hover:scale-105 active:scale-95" title="DP Logo">
           <img src="https://i.postimg.cc/Xvc3zYGK/dp-logo.png" alt="DP Emblem" class="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow-md" referrerpolicy="no-referrer" />
         </a>
@@ -662,7 +712,7 @@
       </div>
 
       <!-- Bottom Indicators & Slide Progress Controls -->
-      <div class="relative z-30 w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 pb-5 sm:pb-7 pt-2">
+      <div class="relative z-30 w-full max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-10 pb-5 sm:pb-7 pt-2 cursor-default">
         <div class="flex items-center justify-between gap-4 text-xs text-[#C4CECE]">
           <div class="flex items-center gap-3">
             <span id="slide-counter" class="font-mono text-white text-xs">01 / 08</span>
@@ -677,9 +727,14 @@
             <svg class="w-3.5 h-3.5 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
           </a>
 
-          <button onclick="togglePlayPause()" id="play-pause-btn" class="hover:text-white transition-colors text-[11px] uppercase tracking-wider font-medium">
-            <span id="play-pause-text">Pause</span>
-          </button>
+          <div class="flex items-center gap-3">
+            <button onclick="openLightbox('slideshow', currentSlide)" class="hover:text-white transition-colors p-1 -m-1" aria-label="Zoom current photo" title="Zoom photo">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+            </button>
+            <button onclick="togglePlayPause()" id="play-pause-btn" class="hover:text-white transition-colors text-[11px] uppercase tracking-wider font-medium">
+              <span id="play-pause-text">Pause</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -692,17 +747,17 @@
 
         <!-- Interactive 3D Photo Stack (Top on Mobile, Left Col Row 1 on Desktop) -->
         <section class="lg:col-span-5 lg:row-start-1 flex flex-col items-center reveal-item">
-          <div id="photo-stack" class="stack-container" role="button" tabindex="0" onclick="cyclePhotoStack()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();cyclePhotoStack();}" aria-label="Cycle photo stack">
+          <div id="photo-stack" class="stack-container" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox('stack', activeDeckPos);}else if(event.key==='ArrowRight'){cyclePhotoStack();}else if(event.key==='ArrowLeft'){prevPhotoStack();}" aria-label="Preview photo stack">
             <!-- Layer 1 -->
-            <div id="deck-card-0" class="stack-layer stack-layer-1">
+            <div id="deck-card-0" class="stack-layer stack-layer-1" data-deck-index="0">
               <img src="https://i.postimg.cc/FKJ0hGDh/Love.jpg" alt="Love" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
             </div>
             <!-- Layer 2 -->
-            <div id="deck-card-1" class="stack-layer stack-layer-2">
+            <div id="deck-card-1" class="stack-layer stack-layer-2" data-deck-index="1">
               <img src="https://i.postimg.cc/QxMVRk59/LATVIJA-2025-04.jpg" alt="Latvija" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
             </div>
             <!-- Layer 3 -->
-            <div id="deck-card-2" class="stack-layer stack-layer-3">
+            <div id="deck-card-2" class="stack-layer stack-layer-3" data-deck-index="2">
               <img src="https://i.postimg.cc/B6Rsqhp9/winter-album-sventa-13.jpg" alt="Winter" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
             </div>
           </div>
@@ -881,6 +936,53 @@
 
         <button onclick="closePWAGuide()" class="btn-primary w-full !py-2.5 !text-xs">
           Done
+        </button>
+      </div>
+    </div>
+
+    <!-- Lightbox Zoom Preview Modal -->
+    <div id="lightbox-modal" class="lightbox-backdrop fixed inset-0 z-50 hidden flex-col justify-between p-4 sm:p-6 select-none" role="dialog" aria-modal="true" aria-label="Photo zoom preview">
+      <!-- Top Controls Bar -->
+      <div class="relative z-20 w-full max-w-6xl mx-auto flex items-center justify-between gap-3 text-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="lightbox-counter" class="font-mono text-xs text-white/90 tracking-widest shrink-0">01 / 08</span>
+          <span id="lightbox-title" class="text-xs font-medium text-white/65 truncate"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="lightbox-zoom-btn" onclick="toggleLightboxZoom()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white flex items-center justify-center transition-all" aria-label="Toggle zoom" title="Zoom">
+            <svg id="lightbox-zoom-in-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>
+            <svg id="lightbox-zoom-out-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/></svg>
+          </button>
+          <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white flex items-center justify-center transition-all" aria-label="Close preview" title="Close">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Image Stage -->
+      <div id="lightbox-stage" class="relative z-10 flex-1 w-full max-w-6xl mx-auto flex items-center justify-center my-3">
+        <button type="button" onclick="prevLightboxPhoto()" class="hidden sm:flex absolute left-0 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white items-center justify-center backdrop-blur-md transition-all" aria-label="Previous photo">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+
+        <div class="modal-panel relative flex items-center justify-center overflow-hidden rounded-[16px] max-w-[94vw] max-h-[76vh] shadow-[0_24px_64px_rgba(0,0,0,0.6)]">
+          <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[76vh] max-w-[94vw] sm:max-w-[82vw] object-contain" />
+        </div>
+
+        <button type="button" onclick="nextLightboxPhoto()" class="hidden sm:flex absolute right-0 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white items-center justify-center backdrop-blur-md transition-all" aria-label="Next photo">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Bottom Mobile Navigation Bar -->
+      <div class="relative z-20 w-full flex items-center justify-center gap-4 pb-1">
+        <button type="button" onclick="prevLightboxPhoto()" class="sm:hidden w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 border border-white/20 text-white flex items-center justify-center transition-all" aria-label="Previous photo">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span id="lightbox-zoom-badge" class="font-mono text-[11px] uppercase tracking-widest text-white/60">1x</span>
+        <button type="button" onclick="nextLightboxPhoto()" class="sm:hidden w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 border border-white/20 text-white flex items-center justify-center transition-all" aria-label="Next photo">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </div>
@@ -1416,7 +1518,7 @@
         applyDeckClasses();
       }
 
-      // Touch swipe & 3D pointer tilt for Photo Stack
+      // Touch swipe, click-to-lightbox & 3D pointer tilt for Photo Stack
       if (photoStackEl) {
         let touchStartX = 0;
         let swiped = false;
@@ -1439,13 +1541,18 @@
           }
         }, { passive: true });
 
-        photoStackEl.addEventListener('click', (e) => {
-          if (swiped) {
-            e.preventDefault();
-            e.stopPropagation();
-            swiped = false;
-          }
-        }, true);
+        deckCards.forEach((card, idx) => {
+          if (!card) return;
+          card.addEventListener('click', (e) => {
+            if (swiped) {
+              e.preventDefault();
+              e.stopPropagation();
+              swiped = false;
+              return;
+            }
+            openLightbox('stack', idx);
+          });
+        });
 
         if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           photoStackEl.addEventListener('mousemove', (e) => {
@@ -1464,6 +1571,193 @@
               topCard.style.setProperty('--tilt-x', '0deg');
               topCard.style.setProperty('--tilt-y', '0deg');
             }
+          });
+        }
+      }
+
+      /* ============================================================== */
+      /* LIGHTBOX ZOOM PREVIEW MODAL (Slideshow & 3D Photo Stack)       */
+      /* ============================================================== */
+      const heroSectionEl = document.getElementById('hero-section');
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxStage = document.getElementById('lightbox-stage');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lightboxCounter = document.getElementById('lightbox-counter');
+      const lightboxTitle = document.getElementById('lightbox-title');
+      const lightboxZoomBadge = document.getElementById('lightbox-zoom-badge');
+      const lightboxZoomInIcon = document.getElementById('lightbox-zoom-in-icon');
+      const lightboxZoomOutIcon = document.getElementById('lightbox-zoom-out-icon');
+
+      let lightboxItems = [];
+      let lightboxIndex = 0;
+      let isLightboxZoomed = false;
+      let lightboxCloseTimer = null;
+      let wasSlideshowPlaying = false;
+
+      if (heroSectionEl) {
+        heroSectionEl.addEventListener('click', (e) => {
+          if (e.target.closest('header, a, button, #slide-dots, #hero-film-recommendation')) return;
+          openLightbox('slideshow', currentSlide);
+        });
+      }
+
+      function getGalleryItems(source) {
+        if (source === 'stack') {
+          return deckCards
+            .map((card) => card && card.querySelector('img'))
+            .filter(Boolean)
+            .map((img) => ({ src: img.src, alt: img.alt || '' }));
+        }
+        return Array.from(slides)
+          .map((slide) => slide.querySelector('img'))
+          .filter(Boolean)
+          .map((img) => ({ src: img.src, alt: img.alt || '' }));
+      }
+
+      function resetLightboxZoom() {
+        isLightboxZoomed = false;
+        if (lightboxStage) lightboxStage.classList.remove('is-zoomed');
+        if (lightboxImg) {
+          lightboxImg.style.setProperty('--zx', '50%');
+          lightboxImg.style.setProperty('--zy', '50%');
+        }
+        if (lightboxZoomBadge) lightboxZoomBadge.textContent = '1x';
+        if (lightboxZoomInIcon) lightboxZoomInIcon.classList.remove('hidden');
+        if (lightboxZoomOutIcon) lightboxZoomOutIcon.classList.add('hidden');
+      }
+
+      function toggleLightboxZoom(clientX, clientY) {
+        if (!lightboxStage || !lightboxImg) return;
+        if (isLightboxZoomed) {
+          resetLightboxZoom();
+          return;
+        }
+        if (typeof clientX === 'number' && typeof clientY === 'number') {
+          const rect = lightboxImg.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const px = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+            const py = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+            lightboxImg.style.setProperty('--zx', `${px.toFixed(1)}%`);
+            lightboxImg.style.setProperty('--zy', `${py.toFixed(1)}%`);
+          }
+        }
+        isLightboxZoomed = true;
+        lightboxStage.classList.add('is-zoomed');
+        if (lightboxZoomBadge) lightboxZoomBadge.textContent = '1.85x';
+        if (lightboxZoomInIcon) lightboxZoomInIcon.classList.add('hidden');
+        if (lightboxZoomOutIcon) lightboxZoomOutIcon.classList.remove('hidden');
+      }
+
+      function renderLightboxPhoto() {
+        if (!lightboxItems.length || !lightboxImg) return;
+        const item = lightboxItems[lightboxIndex];
+        resetLightboxZoom();
+        lightboxImg.src = item.src;
+        lightboxImg.alt = item.alt;
+        if (lightboxCounter) {
+          lightboxCounter.textContent = `${String(lightboxIndex + 1).padStart(2, '0')} / ${String(lightboxItems.length).padStart(2, '0')}`;
+        }
+        if (lightboxTitle) {
+          lightboxTitle.textContent = item.alt;
+        }
+      }
+
+      function openLightbox(source, startIndex) {
+        if (!lightboxModal) return;
+        if (lightboxCloseTimer) {
+          clearTimeout(lightboxCloseTimer);
+          lightboxCloseTimer = null;
+        }
+
+        lightboxItems = getGalleryItems(source);
+        if (!lightboxItems.length) return;
+        lightboxIndex = ((startIndex || 0) % lightboxItems.length + lightboxItems.length) % lightboxItems.length;
+
+        wasSlideshowPlaying = isPlaying;
+        if (isPlaying && slideInterval) {
+          clearInterval(slideInterval);
+        }
+
+        renderLightboxPhoto();
+
+        lightboxModal.classList.remove('hidden', 'modal-open');
+        lightboxModal.classList.add('flex');
+        void lightboxModal.offsetWidth;
+        requestAnimationFrame(() => {
+          lightboxModal.classList.add('modal-open');
+        });
+      }
+
+      function closeLightbox() {
+        if (!lightboxModal || lightboxModal.classList.contains('hidden')) return;
+        lightboxModal.classList.remove('modal-open');
+
+        if (wasSlideshowPlaying && isPlaying) {
+          startSlideshow();
+        }
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          lightboxModal.classList.add('hidden');
+          lightboxModal.classList.remove('flex');
+          resetLightboxZoom();
+          return;
+        }
+
+        if (lightboxCloseTimer) clearTimeout(lightboxCloseTimer);
+        lightboxCloseTimer = setTimeout(() => {
+          lightboxModal.classList.add('hidden');
+          lightboxModal.classList.remove('flex');
+          resetLightboxZoom();
+          lightboxCloseTimer = null;
+        }, 320);
+      }
+
+      function nextLightboxPhoto() {
+        if (!lightboxItems.length) return;
+        lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+        renderLightboxPhoto();
+      }
+
+      function prevLightboxPhoto() {
+        if (!lightboxItems.length) return;
+        lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+        renderLightboxPhoto();
+      }
+
+      if (lightboxImg) {
+        lightboxImg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleLightboxZoom(e.clientX, e.clientY);
+        });
+      }
+
+      if (lightboxStage) {
+        let lbTouchX = 0;
+        lightboxStage.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length) {
+            lbTouchX = e.touches[0].clientX;
+          }
+        }, { passive: true });
+
+        lightboxStage.addEventListener('touchend', (e) => {
+          if (isLightboxZoomed) return;
+          if (e.changedTouches && e.changedTouches.length) {
+            const dx = e.changedTouches[0].clientX - lbTouchX;
+            if (Math.abs(dx) > 40) {
+              if (dx < 0) nextLightboxPhoto();
+              else prevLightboxPhoto();
+            }
+          }
+        }, { passive: true });
+
+        if (window.matchMedia('(pointer: fine)').matches) {
+          lightboxStage.addEventListener('mousemove', (e) => {
+            if (!isLightboxZoomed || !lightboxImg) return;
+            const rect = lightboxStage.getBoundingClientRect();
+            const px = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+            const py = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+            lightboxImg.style.setProperty('--zx', `${px.toFixed(1)}%`);
+            lightboxImg.style.setProperty('--zy', `${py.toFixed(1)}%`);
           });
         }
       }
@@ -1546,14 +1840,19 @@
         if (e.target === awardModal) closeFilmAwardModal();
         const pwaGuide = document.getElementById('pwa-guide-modal');
         if (e.target === pwaGuide) closePWAGuide();
+        if (e.target === lightboxModal || e.target === lightboxStage) closeLightbox();
       });
 
-      // Escape key closes modals
+      // Keyboard navigation & Escape close for modals / lightbox
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeQRModal();
           closeFilmAwardModal();
           closePWAGuide();
+          closeLightbox();
+        } else if (lightboxModal && !lightboxModal.classList.contains('hidden')) {
+          if (e.key === 'ArrowRight') nextLightboxPhoto();
+          else if (e.key === 'ArrowLeft') prevLightboxPhoto();
         }
       });
 
