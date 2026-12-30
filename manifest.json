@@ -2,11 +2,11 @@
   "id": "/",
   "name": "DP.LINK",
   "short_name": "DP.LINK",
-  "description": "SPACE. LIGHT. EMOTION. DP.LINK",
+  "description": "Erdvė. Šviesa. Emocija. Filmas „Frozen Time: What If“, fotografija ir kontaktai.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
+  "background_color": "#0B0E0D",
   "theme_color": "#113939",
   "orientation": "portrait",
   "icons": [
